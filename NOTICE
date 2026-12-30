@@ -1,0 +1,15 @@
+Local square-root counts of both signs of coordination defect in Thomson minimizers
+Version 1.00. External dependencies and cited inputs.
+
+Copyright (C) Dave Goel 2026--now. All rights reserved.
+
+This Lean formalization is standalone new work. It takes cited external
+results explicitly as typed Lean hypotheses (zero custom axioms):
+- Nicholas Oxford, thomson-defect-rates (commit a1373260b4dbaac912805a72a7b5062bc013f2d4),
+  Thomson.Email.Imported.penalty and Thomson.Email.Verified.minimum_energy;
+- Qiwei Zhang, A power-law improvement of the Tammes bound and coordination
+  defects on curved surfaces (hexagon:2612.00494v1), Section 6.1 (page 16);
+- Classical 3D Poisson kernel, Ahlfors-Bers-Beurling principal Beltrami, and
+  2D planar unit-disk Fourier decay and Plancherel theorems.
+
+Lean and Mathlib are dependencies and retain their own licenses.
