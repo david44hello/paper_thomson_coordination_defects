@@ -1,0 +1,372 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Thomson's (1904) Problem: Positive and Negative Coordination Defects Each Scale as sqrt(N) in Every Fixed Patch},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Local Coordination Defects in Thomson's Problem]{Thomson's (1904) Problem: Positive and Negative Coordination Defects Each Scale as $\sqrt{N}$ in Every Fixed Patch}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52C17, 31B15; Secondary 52B10, 30C62}
+\keywords{Thomson problem, Coulomb energy, coordination defects, convex-hull triangulation, Beltrami equation, spherical crystallization}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25771743}{December 30, 2026, 01:28 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/VVVPF.WPZMF}{mathpreprints.org/VVVPF.WPZMF}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $X = \{x_1, \dots, x_N\}$ minimize the Coulomb energy $\sum_{1 \le i \neq j \le N} |x_i - x_j|^{-1}$ (with Euclidean chord distance $|\cdot|$ in $\mathbb{R}^3$) over $N$ distinct points on the unit two-sphere $S^2$. For sufficiently large $N$, triangulate every polygonal face of the convex hull of $X$ by arbitrary non-crossing diagonals. We prove that in every fixed nonempty open subset $U \subset S^2$, the number of vertices of graph degree strictly below six and the number of vertices of graph degree strictly above six are each between $c\sqrt{N}$ and $C\sqrt{N}$ for all sufficiently large $N$, where $C > 0$ is an absolute constant, $c > 0$ and the threshold depend only on $U$, and all bounds hold uniformly over all global Coulomb minimizers and all choices of face diagonals.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/VVVPF.WPZMF}{mathpreprints.org/VVVPF.WPZMF} and \href{https://github.com/david44hello/paper_thomson_coordination_defects/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 01:28 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25771743}{doi:10.5281/zenodo.25771743} (latest \href{https://doi.org/10.5281/zenodo.25771742}{25771742}) \textperiodcentered{} \href{https://github.com/david44hello/paper_thomson_coordination_defects/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_thomson_coordination_defects/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+Thomson's problem~\cite{Tho04} asks for configurations $X = \{x_1, \dots, x_N\}$ of $N$ distinct points on the unit two-sphere $S^2 \subset \mathbb{R}^3$ that minimize the ordered Coulomb energy
+\begin{equation}\label{eq:coulomb}
+  E(X) := \sum_{1 \le i \neq j \le N} |x_i - x_j|^{-1},
+\end{equation}
+where $|\cdot|$ denotes Euclidean chord distance in $\mathbb{R}^3$. At large $N$, global minimizers arrange locally into an almost regular triangular lattice outside a sparse set of defects~\cite{Goe26}. Because $S^2$ is strictly convex, every point $x_i \in X$ is an extreme point (vertex) of the convex hull $\operatorname{conv}(X)$. Whenever the origin $0 \in \mathbb{R}^3$ lies in the interior of $\operatorname{conv}(X)$ (which requires $N \ge 4$), the boundary $\partial\operatorname{conv}(X)$ is a convex polyhedral surface whose two-dimensional faces are convex polygons. Subdividing each polygonal face by arbitrary non-crossing diagonals (introducing no new vertices) produces a planar triangulation $\mathcal{T}$ of $\partial\operatorname{conv}(X)$ with vertex set $X$, whose graph degrees $d_i$ satisfy Euler's identity
+\begin{equation}\label{eq:euler}
+  \sum_{i=1}^N (6 - d_i) = 12.
+\end{equation}
+A vertex $x_i$ with $d_i \neq 6$ is called a \emph{coordination defect}, carrying topological charge $6 - d_i$: vertices with $d_i < 6$ have positive charge and vertices with $d_i > 6$ have negative charge. Identity~\eqref{eq:euler} constrains only the signed sum of these charges and allows arbitrary cancellation between the two signs. Counting vertices of each sign separately---and localizing both signs to every fixed open subset of the sphere---is a distinct problem.
+
+\begin{theorem}[Local square-root counts of both signs of coordination defect]\label{thm:main}
+Let $S^2 \subset \mathbb{R}^3$ be the unit two-sphere. There exists an absolute constant $C > 0$ such that for every fixed nonempty open subset $U \subset S^2$, there exist constants $c = c(U) > 0$ and $N_0 = N_0(U) \in \mathbb{N}$ such that for every $N \ge N_0$ and every global minimizer $X = \{x_1, \dots, x_N\} \subset S^2$ of the Coulomb energy~\eqref{eq:coulomb}, the origin $0 \in \mathbb{R}^3$ lies in the interior of $\operatorname{conv}(X)$, and for every triangulation $\mathcal{T}$ of $\partial\operatorname{conv}(X)$ obtained by subdividing each polygonal face with arbitrary non-crossing diagonals (with $d_i$ denoting the graph degree of $x_i$ in $\mathcal{T}$), the vertex counts satisfy
+\begin{equation}\label{eq:main}
+\begin{aligned}
+  c\sqrt{N} &\le \#\{i \in \{1,\dots,N\} : x_i \in U,\ d_i < 6\} \le C\sqrt{N}, \\
+  c\sqrt{N} &\le \#\{i \in \{1,\dots,N\} : x_i \in U,\ d_i > 6\} \le C\sqrt{N}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Quantifiers and scope]\label{rem:scope}
+The open subset $U \subset S^2$ is fixed before $N$ grows, and both counts in~\eqref{eq:main} count vertices rather than multiplicity $|6 - d_i|$. For all sufficiently large $N$, the upper bound $C\sqrt{N}$ already holds globally over all of $S^2$, uniformly in the minimizer $X$ and the triangulation $\mathcal{T}$. Theorem~\ref{thm:main} makes no claim on the exact asymptotic coefficient, the geometric arrangement of defects (such as scar or grain-boundary structure), shrinking patches whose radius tends to zero with $N$, uniqueness of minimizers, or logarithmic Fekete points.
+\end{remark}
+
+This paper builds on earlier work on spherical crystallization and defect geometry. In earlier work~\cite[Open Question~7.1]{Goe26}, we proved Gruber's hexagonal conjecture ($o(N)$ exceptional sites) for Coulomb and other Riesz minimizers on $S^2$ and asked whether the number of metric defects has order $\sqrt{N}$. Oxford~\cite{Oxf26} resolved the metric defect question for Coulomb minimizers---establishing order-$\sqrt{N}$ counts at sufficiently small fixed relative tolerances, divergence beyond $\sqrt{N}$ for vanishing tolerances, and two-sided linear bounds on the Coulomb energy remainder---and proved the squared radial strain and energy upper bounds that supply our two external inputs in Section~\ref{sec:metric}. Oxford's public notes~\cite{Oxf26} also introduce a circle/collar obstruction for metric defects and pose the global combinatorial degree count for arbitrary convex-hull triangulations as an open question, and his audit notes earlier informal degree arguments while recording no verified degree endpoint; accordingly, we make no priority claim for the global degree question. Zhang~\cite[Sections~4.1, 4.3, and 6.1; Theorems~2, 3, and 9]{Zha26} developed the equilateral comparison mesh and local conformal curvature identity and proved local square-root lower bounds for both signs of coordination defect in spherical cap packings and short-range interaction minimizers. Neither result directly gives combinatorial degree counts for long-range Coulomb minimizers. Building directly on Oxford's squared radial strain bound and Zhang's conformal curvature identity, we establish an $L^2$ conformal factor estimate suited to squared strain and introduce a two-nested-smoothed-disk integer-rounding test to prove~\eqref{eq:main} for Coulomb minimizers.
+
+\subsection*{Idea of the proof}
+The proof proceeds in four stages, setting $h := N^{-1/2}$ and denoting by $g$ the round metric on $S^2$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Mesh regularity (Section~\ref{sec:mesh}).} For sufficiently large $N$, using the deleted potential $U_i(y) = \sum_{j \neq i} |y - x_j|^{-1}$, the Poisson representation on the unit ball, and the spherical maximum principle, we prove optimal nearest-neighbor separation $\min_{j \neq i} |x_i - x_j| \ge c h$ and optimal covering radius $\le C h$. Consequently, $0 \in \operatorname{int}\operatorname{conv}(X)$, every face triangle of any diagonal triangulation $\mathcal{T}$ has circumradius $O(h)$ and shortest edge $\ge c h$, vertex degrees are uniformly bounded, and radial projection onto $S^2$ distorts lengths within each face by factors $1 + O(h^2)$.
+  \item \emph{From radial strain to an equilateral metric (Section~\ref{sec:metric}).} Combining Oxford's radial penalty theorem and Coulomb energy remainder bound~\cite{Oxf26} yields $\sum_i e_i^2 \le C/h$, where $e_i$ is the capped radial tolerance at $x_i$. Fixing a large radius constant $B$ and a small tolerance $\epsilon > 0$, and calling a vertex \emph{bad} if any vertex within $Bh$ has $e_j \ge \epsilon$, there are $O(1/h)$ bad vertices. At every good vertex, the six near neighbors themselves have small radial error and satisfy the lower separation bound, so their six Voronoi inequalities pin down the limiting regular hexagonal cell and force degree exactly six in every diagonal triangulation $\mathcal{T}$. This immediately gives the global upper bound $C\sqrt{N}$ on vertices of degree $\neq 6$. Gluing flat equilateral triangles of side $a = (8\pi/\sqrt{3})^{1/2}h$ along $\mathcal{T}$ and transferring the metric to $S^2$ via radial projection produces a uniformly elliptic metric $H$ with $\int_{S^2} |H - g|_g^2\,dA_g \le C h$.
+  \item \emph{Quantitative $L^2$ conformal comparison (Section~\ref{sec:conformal}).} In an isothermal disk $D_0 \Subset U$ with $g = q^2 |dz|^2$, we extend the Beltrami coefficient $\mu$ of $H$ by zero outside $D_0$ and solve the Beltrami equation via its principal homeomorphism $\Phi = \mathrm{id} + v$ on $\mathbb{C}$. Inverting $I - \mu \mathcal{B}$ on both $L^2$ and $L^p$ ($p > 2$ close to $2$) gives $\int_{\mathbb{C}} (|Dv|^2 + |Dv|^p) \le C h$, $\|v\|_\infty = o(1)$, and $\|v\|_{L^2(D_0)}^2 \le C h$ (with constants in Stages~3--4 depending on the chart inside $U$). Writing $H = e^{2u}|dw|^2$ in coordinates $w = \Phi(z)$ on a smaller disk $D_1 \Subset D_0$, a weighted logarithmic Jacobian estimate gives $\|u - \log q\|_{L^2(D_1)}^2 \le C h$ (with $q$ evaluated directly at $w$), where $u - \log q$ satisfies the distributional curvature identity $-\Delta(u - \log q) = \frac{\pi}{3}\sum_{x_i \in D_0} (6 - d_i)\delta_{\Phi(x_i)} - q^2$ on $D_1$.
+  \item \emph{Two-sign detection via nested smoothed disks (Section~\ref{sec:signs}).} On a fixed center disk $D_* \Subset D_1$, convolving the indicator of a disk of radius $r$ with a fixed nonnegative smooth unit-mass mollifier supported in the unit disk and scaled by $\delta = K h$ (with $K$ large and $N$ large enough that $\delta$ is small), Bessel decay $O((1 + |\xi|)^{-3/2})$ and Plancherel bound the squared $L^2$ discrepancy between the smoothed charge sum and the smoothed area by $C h/\delta = C/K$, uniformly over a compact interval of small radii where the area integral of $q^2$ stays in $[b, \pi/3 - b]$. Testing at $r_1$ and $r_1 + 3\delta$ with $K$ large places both smoothed charge counts (divided by $\pi/3$) strictly in $(0,1)$ for at least half the centers in $D_*$. Letting $M \in \mathbb{Z}$ be the exact integer charge $\sum (6 - d_i)$ inside the intermediate disk of radius $r_1 + \delta$, the absence of either sign in the open annulus $(r_1 - \delta, r_1 + 4\delta)$ would put the integer $M$ between two numbers strictly in $(0,1)$, a contradiction. Each vertex lies in such an annulus for centers of area at most $C\delta$, yielding $\ge c(U)/\delta = c'(U)\sqrt{N}$ vertices of each sign in $U$.
+\end{enumerate}
+
+\section{Mesh bounds}\label{sec:mesh}
+
+Throughout the paper, write $h := N^{-1/2}$, and let $c, C > 0$ denote positive absolute constants whose values may change from line to line. For a global Coulomb minimizer $X = \{x_1, \dots, x_N\} \subset S^2$, define the total potential and the deleted potential (omitting the $i$-th summand) by
+\begin{equation}\label{eq:potentials}
+  U(y) := \sum_{j=1}^N |y - x_j|^{-1},
+  \qquad
+  U_i(y) := \sum_{j \neq i} |y - x_j|^{-1} \qquad (y \in \mathbb{R}^3),
+\end{equation}
+and set $m := \min_{y \in S^2} U(y)$.
+
+\begin{proposition}[Separation, covering, and mesh regularity]\label{prop:mesh}
+For all sufficiently large $N$ and every global Coulomb minimizer $X = \{x_1, \dots, x_N\} \subset S^2$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Separation and cap counts:} $\min_{j \neq i} |x_i - x_j| \ge c h$ for every $i$, and every spherical cap of chord radius $r \ge h$ contains at most $C(r/h)^2$ points of $X$.
+  \item \emph{Covering:} every spherical cap of chord radius $r$ disjoint from $X$ satisfies $r \le C h$.
+  \item \emph{Hull triangulation:} the origin lies in the interior of $\operatorname{conv}(X)$, every face plane cuts off an empty spherical cap of chord radius at most $C h$, and for every diagonal triangulation $\mathcal{T}$ of $\partial\operatorname{conv}(X)$, every triangle of $\mathcal{T}$ has circumradius at most $C h$ and shortest edge at least $c h$. Vertex degrees in $\mathcal{T}$ are uniformly bounded, and radial projection onto $S^2$ yields a uniformly shape-regular triangulation of $S^2$ while changing lengths within each face by factors $1 + O(h^2)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first prove separation. By moving the single point $x_i$ while holding the remaining $N-1$ points fixed, minimality of $E(X)$ implies that $U_i$ attains its minimum on $S^2$ at $x_i$. Integrating $|y - x_j|^{-1}$ against normalized spherical probability measure gives mean value $1$ for each $j \neq i$, so $U_i(x_i) \le N - 1$.
+
+Inside the open unit ball $B^3 \subset \mathbb{R}^3$, each potential $U$ and $U_i$ is the Poisson integral of its boundary values on $S^2$. For a single pole $x_j \in S^2$, this follows by approaching $x_j$ radially from outside the unit ball ($s x_j$ with $s \downarrow 1$, where $|z - s x_j| \ge |z - x_j|$ on $S^2$) and applying dominated convergence to the integrable boundary kernel $|z - x_j|^{-1}$; the general statement follows by finite addition. Since $U_i$ is harmonic in $B^3$ and equals the Poisson integral of boundary values bounded below by $U_i(x_i)$, the minimum principle gives $U_i(y) \ge U_i(x_i)$ for all $y \in B^3$. Let $y = (1 - h) x_i$ and let $x_k$ ($k \neq i$) be a point of $X$ closest to $x_i$, with $d := \min_{j \neq i} |x_i - x_j| = |x_i - x_k|$. Since $x_k \in S^2$ we have $|y - x_k| \ge h$, while for every $j \neq i$ the identity $|(1 - h)x_i - x_j|^2 = (1 - h)|x_i - x_j|^2 + h^2 \ge (1 - h)|x_i - x_j|^2$ shows that $|y - x_j|^{-1} \le (1 - h)^{-1/2} |x_i - x_j|^{-1}$. Comparing $U_i((1 - h)x_i)$ against $U_i(x_i)$ gives
+\begin{align*}
+  U_i((1 - h)x_i) &= |y - x_k|^{-1} + \sum_{j \neq i, k} |y - x_j|^{-1} \\
+  &\le \frac{1}{h} + (1 - h)^{-1/2} \sum_{j \neq i, k} |x_i - x_j|^{-1}
+  = \frac{1}{h} + (1 - h)^{-1/2}\bigl(U_i(x_i) - d^{-1}\bigr).
+\end{align*}
+Using $U_i(x_i) \le U_i((1 - h)x_i)$ and $U_i(x_i) \le N - 1$, rearranging gives
+\[
+  (1 - h)^{-1/2} d^{-1} \le \frac{1}{h} + \bigl((1 - h)^{-1/2} - 1\bigr) U_i(x_i) \le \frac{1}{h} + C h N,
+\]
+so $d^{-1} \le C h N + 1/h = (C + 1)/h$. Thus $\min_{j \neq i} |x_i - x_j| \ge c h$. Since spherical caps of radius $c h / 2$ around points of $X$ are pairwise disjoint and each has area $\asymp h^2$, any spherical cap of chord radius $r \ge h$ contains at most $C(r/h)^2$ points of $X$.
+
+Next we prove the covering bound. Fix a small constant $c' > 0$ (smaller than half the separation constant $c$) and consider the spherical cap $B_i := \{z \in S^2 : |z - x_i| \le c' h\}$ around each $x_i$. Within $B_i$, every $x_j$ ($j \neq i$) satisfies $|z - x_j| \ge c'' |x_i - x_j|$, so dyadic summation of $|z - x_j|^{-3}$ using the cap-count bound gives that the tangential Hessian of $U_i$ on $B_i$ is bounded in norm by $C h^{-3}$. By minimality, the tangential gradient of $U_i$ vanishes at $x_i$, and $U_i(x_i) = \min_{S^2} U_i \le \min_{S^2} U = m$. Taylor's theorem on $B_i$ therefore gives $U_i(z) \le m + C/h$ on $B_i$, and hence $U(z) = U_i(z) + |z - x_i|^{-1} \le m + C/h$ on $\partial B_i$.
+
+Outside the union $\bigcup_{i=1}^N B_i$, the spherical Laplacian of each summand satisfies
+\[
+  \Delta_{S^2} |y - x_i|^{-1} = |y - x_i|^{-3} + \frac{1}{4}|y - x_i|^{-1} > 0
+\]
+for $y \in S^2 \setminus \{x_i\}$. By the spherical maximum principle applied to $U$ on $S^2 \setminus \bigcup_{i=1}^N B_i$, we have $U(y) \le m + C/h$ everywhere outside $\bigcup_{i=1}^N B_i$. Inside each cap $B_i$, adding the singular term $|z - x_i|^{-1}$ back shows that $U(z) - m \le C/h + |z - x_i|^{-1}$, whose integral over $B_i$ is at most $C h$. Since any spherical cap of chord radius $r \ge h$ meets at most $C(r/h)^2$ caps $B_i$, the integral of $U - m$ over any spherical cap of chord radius $r \ge h$ is at most $C r^2 / h$.
+
+For any $y \in S^2$ and $h \le t \le 1/2$, the Poisson kernel $P((1 - t)y, z) = \frac{1 - (1 - t)^2}{4\pi |(1 - t)y - z|^3}$ with respect to surface area measure $dA_g$ on $S^2$ satisfies $\int_{S^2} P((1 - t)y, z)\,dA_g(z) = 1$ and $P((1 - t)y, z) \le C t / (t + |y - z|)^3$. Summing the cap-integral bound over dyadic annuli around $y$ yields
+\begin{equation}\label{eq:poisson-upper}
+  U((1 - t)y) = \int_{S^2} P((1 - t)y, z)\,U(z)\,dA_g(z) \le m + \frac{C}{h}
+  \qquad (h \le t \le 1/2).
+\end{equation}
+
+Now suppose the spherical cap centered at $y \in S^2$ of chord radius $r \ge h$ contains no point of $X$. Dyadic summation using the cap-count bound gives $\sum_{i=1}^N |y - x_i|^{-3} \le C N / r$. For any $t \in (0, 1/2]$, the identity $|(1 - t)y - x_i|^2 = (1 - t)|y - x_i|^2 + t^2$ together with the convexity (tangent-line) bound $(1 - t + s)^{-1/2} \ge (1 - t)^{-1/2} - C s \ge (1 + t/2) - C s$ (for $s = t^2 / |y - x_i|^2 > 0$ and $0 < t \le 1/2$) gives
+\[
+  |(1 - t)y - x_i|^{-1} \ge \Bigl(1 + \frac{t}{2}\Bigr)|y - x_i|^{-1} - C t^2 |y - x_i|^{-3}.
+\]
+Summing over $i = 1, \dots, N$ and using $U(y) \ge \sum_{i=1}^N \frac{1}{2} = N/2$ (as $|y - x_i| \le 2$) along with $U(y) \ge m$, we obtain
+\[
+  U((1 - t)y) \ge \Bigl(1 + \frac{t}{2}\Bigr) U(y) - C t^2 \frac{N}{r}
+  \ge m + \frac{t N}{4} - C t^2 \frac{N}{r}.
+\]
+Choose $t = \varepsilon r$ for a sufficiently small fixed $\varepsilon > 0$ so that $\frac{1}{4}\varepsilon - C\varepsilon^2 \ge \frac{1}{8}\varepsilon$ and $t \le 1/2$. If $t < h$, then $r < h/\varepsilon$ and we are done already. Otherwise $h \le t \le 1/2$, and comparing with~\eqref{eq:poisson-upper} yields $\frac{1}{8}\varepsilon r N \le C/h$, hence $r \le C h$.
+
+Finally, for large $N$, the covering bound rules out any empty hemisphere, so the origin lies in the interior of $\operatorname{conv}(X)$. Every face plane of $\operatorname{conv}(X)$ cuts off an empty spherical cap, which therefore has chord radius at most $C h$. Consequently, every triangle of any diagonal triangulation $\mathcal{T}$ of $\partial\operatorname{conv}(X)$ is inscribed in a circle of radius at most $C h$ and has shortest side at least $c h$, so all triangle angles are uniformly bounded away from $0$ and $\pi$. In particular, vertex degrees in $\mathcal{T}$ are uniformly bounded. Since each face plane lies at distance $1 - O(h^2)$ from the origin, radial projection of $\mathcal{T}$ onto $S^2$ yields a uniformly shape-regular spherical triangulation and changes lengths within each face by factors $1 + O(h^2)$.
+\end{proof}
+
+\section{From radial errors to an equilateral metric}\label{sec:metric}
+
+Put $a := (8\pi/\sqrt{3})^{1/2} h$, the nearest-neighbor spacing of a planar triangular lattice with area $4\pi/N$ per site. For each $i \in \{1, \dots, N\}$, let $e_i \in [0, 1/200000]$ be the smallest tolerance $t \ge 0$ (capped at $1/200000$) for which every other point $x_j$ ($j \neq i$) satisfies $|x_i - x_j| \ge (1 - t)a$ and at least six distinct other points lie within chord distance $(1 + t)a$ of $x_i$.
+
+\begin{lemma}[Squared radial strain from Oxford~\cite{Oxf26}]\label{lem:oxford-strain}
+There exists an absolute constant $C > 0$ such that for all sufficiently large $N$ and every global Coulomb minimizer $X = \{x_1, \dots, x_N\} \subset S^2$,
+\begin{equation}\label{eq:strain-sum}
+  \sum_{i=1}^N e_i^2 \le \frac{C}{h}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+This follows by combining two theorems of Oxford~\cite{Oxf26} at pinned commit \texttt{a1373260}: the penalty bound \texttt{Thomson.Email.Imported.penalty} (in \texttt{AtomicImportedProof}, lines~140--143) bounds $\sum_{i=1}^N e_i^2$ by $D(1 + h R_N)$ for a uniform constant $D > 0$, where $R_N := E(X) - N^2 + C_\triangle N^{3/2}$ is the ordered Coulomb energy remainder defined with \texttt{Triangle.constant}, and the upper energy bound \texttt{Thomson.Email.Verified.minimum\_energy} (in \texttt{ThomsonConclusion}, lines~19--27) gives $R_N \le C N$ with the identical \texttt{Triangle.constant}. The matching definitions of the ordered energy, radial test, threshold attainment, and cap $1/200000$ appear in \texttt{Coulomb} (lines~13--25), \texttt{Hexagon} (lines~10--12 and 26--29), \texttt{StrainGround} (lines~17--20 and 50--60), \texttt{StrainCounts} (line~22), and \texttt{Cumulative} (lines~151--179 and 209--220) of~\cite{Oxf26}. Combining the two bounds gives $\sum_i e_i^2 \le D(1 + C h N) \le C'/h$. These two theorems of Oxford~\cite{Oxf26} are taken as external inputs.
+\end{proof}
+
+Fix a large absolute constant $B$ exceeding the maximum edge length of $\mathcal{T}$ divided by $h$ plus $20$, and fix a sufficiently small absolute constant $\epsilon \in (0, 1/200000)$. Call a vertex $x_i \in X$ \emph{bad} if there exists any vertex $x_j \in X$ with $|x_i - x_j| \le B h$ and $e_j \ge \epsilon$; otherwise call $x_i$ \emph{good}.
+
+\begin{proposition}[Good stars, global degree upper bound, and $L^2$ metric comparison]\label{prop:metric}
+For all sufficiently large $N$, every global Coulomb minimizer $X$, and every diagonal triangulation $\mathcal{T}$ of $\partial\operatorname{conv}(X)$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item The number of bad vertices is at most $C/h = C\sqrt{N}$.
+  \item Every good vertex $x_i$ has degree $d_i = 6$ in $\mathcal{T}$, and its six incident edges are uniquely determined (independent of the choice of face diagonals) and all have relative length error at most $e_i$ from $a$. Consequently,
+  \begin{equation}\label{eq:upper-global}
+    \#\{i : d_i < 6\} \le C\sqrt{N}
+    \qquad\text{and}\qquad
+    \#\{i : d_i > 6\} \le C\sqrt{N}.
+  \end{equation}
+  \item Let $H$ be the piecewise smooth Riemannian metric on $S^2$ obtained by gluing flat equilateral triangles of side $a$ according to $\mathcal{T}$ and transferring the resulting flat metric to $S^2$ via affine identification on each triangle of $\mathcal{T}$ composed with the inverse of radial projection $\partial\operatorname{conv}(X) \to S^2$. Relative to the round metric $g$ on $S^2$, $H$ is uniformly elliptic and satisfies
+  \begin{equation}\label{eq:H-L2}
+    \int_{S^2} |H - g|_g^2\,dA_g \le C h.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:oxford-strain}, the number of sites $x_j$ with $e_j \ge \epsilon$ is at most $\epsilon^{-2} \sum_j e_j^2 \le C/( \epsilon^2 h)$. By Proposition~\ref{prop:mesh}(1), each such site has at most $C B^2$ vertices within distance $B h$, so by bounded overlap there are at most $C/h$ bad vertices.
+
+Now let $x_i$ be a good vertex. By definition of $B$, not only does $x_i$ satisfy $e_i < \epsilon$, but every point of $X$ within distance $B h$ of $x_i$---in particular, each of the six near neighbors of $x_i$ within $(1 + e_i)a$ and every vertex sharing a face with $x_i$---also satisfies the radial error bound $<\epsilon$ and hence the lower separation bound $(1 - \epsilon)a$ from all other sites. (Being in a close-to-regular star alone need not force a regular Voronoi cell unless the neighbors themselves satisfy this lower separation bound.) Projecting onto the tangent plane $T_{x_i} S^2$, the six near neighbors lie at distances $(1 + O(\epsilon + h^2))a$ from $x_i$, and pairwise separation $(1 - \epsilon)a$ between consecutive neighbors bounds each of the six consecutive angular gaps below by $\pi/3 - O(\epsilon + h^2)$. Since the six angular gaps sum to $2\pi$, every gap equals $\pi/3 + O(\epsilon + h^2)$.
+
+We claim that no seventh point of $X$ lies within chord distance $1.3 a$ of $x_i$. Indeed, any such seventh point would lie within angle $\pi/6 + O(\epsilon + h^2)$ of one of the six near neighbors in $T_{x_i} S^2$; by the law of cosines in the rescaled tangent plane (scaled by $a^{-1}$), its rescaled squared distance to that neighbor would be at most $1 + 1.3^2 - 2(1.3)\cos(\pi/6) + O(\epsilon + h^2) = 2.69 - 1.3\sqrt{3} + O(\epsilon + h^2) < 0.45$, contradicting the rescaled pairwise separation lower bound $(1 - \epsilon)^2 - O(h^2)$ for small $\epsilon$ and large $N$.
+
+Consider the spherical Voronoi cell of $x_i$ in $X$. By Proposition~\ref{prop:mesh}(2), we may first restrict attention to the covering cap of radius $C h$ around $x_i$ before taking the local rescaled limit at scale $a$. The six half-space (Voronoi) inequalities defined by the six near neighbors bound the Voronoi cell of $x_i$ inside a cap of chord radius $0.61 a$ for sufficiently small $\epsilon$ and large $N$, because after rescaling by $a^{-1}$ their limiting regular hexagon has circumradius $1/\sqrt{3} \approx 0.577 < 0.61$. Since every other site of $X$ lies at distance at least $1.3 a > 2(0.61 a)$ from $x_i$, the triangle inequality guarantees that no farther site can meet the Voronoi cell of $x_i$. Moreover, at the midpoint between $x_i$ and each of the six near neighbors, all five other near neighbors lie at rescaled distance at least $\sqrt{3}/2 - O(\epsilon + h^2) > 1/2$, giving strict slack so that each of the six near neighbors shares a genuine Voronoi edge with $x_i$.
+
+In the dual Delaunay decomposition (which coincides with the convex-hull face complex of $X \subset S^2$), any vertex cofacial with $x_i$ lies on an empty spherical cap centered at a Voronoi vertex of $x_i$, hence within chord distance $2(0.61 a) = 1.22 a < 1.3 a$ of $x_i$, and must therefore be one of the six near neighbors. Thus the incident Delaunay edges at $x_i$ are precisely the six edges to these six near neighbors, and no extra diagonal incident to $x_i$ can be introduced in any face (since every cofacial site is already one of those six neighbors); hence every diagonal triangulation $\mathcal{T}$ assigns $x_i$ degree $d_i = 6$. In particular, every vertex with $d_i \neq 6$ is bad, proving~\eqref{eq:upper-global}. Also, by definition of $e_i$, all six incident edges at $x_i$ have relative length error at most $e_i$ from $a$.
+
+Finally, consider the pullback metric $H$ defined from equilateral triangles of side $a$ along $\mathcal{T}$. Because the affine identifications agree in tangential length along shared edges and the projected triangulation is uniformly shape-regular (Proposition~\ref{prop:mesh}(3)), $H$ is uniformly elliptic relative to $g$. On any triangle $T$ whose three vertices are all good, every edge of $T$ has length $(1 + O(h^2 + \sum_{i \in T} e_i))a$ on $S^2$, so comparing Gram matrices against the equilateral triangle of side $a$ yields $|H - g|_g \le C(h^2 + \sum_{i \in T} e_i)$ on $T$. Each good vertex belongs to $6$ triangles of area $O(h^2)$, so summing the squared error over all good triangles gives
+\[
+  \sum_{T \text{ good}} \int_T |H - g|_g^2\,dA_g \le C N h^6 + C h^2 \sum_{i=1}^N e_i^2 \le C h^4 + C h \le C h
+\]
+by Lemma~\ref{lem:oxford-strain}. Every remaining (bad) triangle contains at least one bad vertex; since vertex degrees are uniformly bounded and each triangle has area $O(h^2)$, the bad triangles have total area $O(h^{-1} \cdot h^2) = O(h)$ and bounded pointwise $|H - g|_g$, contributing at most $C h$ to the integral. Adding both contributions proves~\eqref{eq:H-L2}.
+\end{proof}
+
+\section{A quantitative conformal comparison}\label{sec:conformal}
+
+Fix a nonempty open patch $U \subset S^2$. Choose an oriented isothermal coordinate disk $D_0$ compactly contained in $U$, identified with a Euclidean disk in $\mathbb{C}$ on which the round metric takes the form $g = q(z)^2 |dz|^2$ for a smooth positive function $q$ bounded uniformly above and away from zero on $\overline{D_0}$, satisfying $-\Delta \log q = q^2$ (as $S^2$ has Gaussian curvature $1$). Fix a smaller concentric disk $D_1 \Subset D_0$.
+
+Extend the Beltrami coefficient $\mu$ of the metric $H$ from $D_0$ to $\mathbb{C}$ by zero outside $D_0$. Because $H$ is uniformly elliptic relative to $g$, there is a uniform constant $k \in (0, 1)$ with $\|\mu\|_\infty \le k$, and by~\eqref{eq:H-L2},
+\begin{equation}\label{eq:mu-L2}
+  \int_{\mathbb{C}} |\mu|^2 \le C h.
+\end{equation}
+Following Zhang~\cite[Section~6.1]{Zha26}, let $\Phi(z) = z + v(z)$ be the principal planar quasiconformal solution of $\bar\partial \Phi = \mu \partial \Phi$ on $\mathbb{C}$, normalized by $v(z) \to 0$ as $|z| \to \infty$.
+
+\begin{proposition}[$L^2$ conformal factor estimate and curvature identity]\label{prop:conformal}
+For all sufficiently large $N$ (depending only on $D_0, D_1$), uniformly over all global Coulomb minimizers $X$ and all diagonal triangulations $\mathcal{T}$, we have $D_1 \subset \Phi(D_0)$, and in the coordinate $w = \Phi(z)$ the metric $H$ takes the conformal form $H = e^{2u(w)} |dw|^2$ on $D_1$, where:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\|v\|_\infty \le C h^{1/p} = o(1)$ as $N \to \infty$ (for a fixed $p > 2$ independent of $N$) and $\|u - \log q\|_{L^2(D_1)}^2 \le C h$, with $q$ evaluated directly at $w \in D_1$ and $C$ depending only on $D_0, D_1$.
+  \item In the sense of distributions on $D_1$,
+  \begin{equation}\label{eq:curvature}
+    -\Delta (u - \log q) = \frac{\pi}{3} \sum_{x_i \in D_0} (6 - d_i)\,\delta_{\Phi(x_i)} - q^2.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{B}$ and $\mathcal{C}$ denote the planar Beurling and Cauchy transforms, so that $v = \mathcal{C}(\bar\partial v)$ and $(I - \mu\mathcal{B})(\bar\partial v) = \mu$. The Beurling transform $\mathcal{B}$ is an isometry on $L^2(\mathbb{C})$ and its $L^p$-operator norm $\|\mathcal{B}\|_{L^p \to L^p}$ tends to $1$ as $p \downarrow 2$ by Riesz--Thorin interpolation. Choose $p > 2$ close enough to $2$ so that $k \|\mathcal{B}\|_{L^p \to L^p} < 1$. Since $\|\mu\|_\infty \le k < 1$ and $\int |\mu|^2 \le C h$, we also have $\int |\mu|^p \le k^{p-2} \int |\mu|^2 \le C h$. Inverting $I - \mu\mathcal{B}$ simultaneously on $L^2(\mathbb{C})$ and $L^p(\mathbb{C})$ and using the $L^2$ and $L^p$ boundedness of $\mathcal{B}$ gives
+\begin{equation}\label{eq:Dv-Lp}
+  \int_{\mathbb{C}} \bigl(|Dv|^2 + |Dv|^p\bigr) \le C h.
+\end{equation}
+Since $\bar\partial v$ is supported in $D_0$ and the Cauchy kernel $|z|^{-1}$ belongs to $L^{p/(p-1)}_{\mathrm{loc}}(\mathbb{C})$ (as $p > 2$ implies $p/(p-1) < 2$), H\"older's inequality yields $\|v\|_\infty \le C \|\bar\partial v\|_{L^p} = O(h^{1/p}) = o(1)$, while local integrability of $|z|^{-1}$ yields $\|v\|_{L^2(D_0)}^2 \le C \|\bar\partial v\|_{L^2}^2 \le C h$.
+
+In particular, for sufficiently large $N$, $\|v\|_\infty$ is smaller than $\operatorname{dist}(D_1, \partial D_0)$, so $D_1 \subset \Phi(D_0)$ and every point $\Phi^{-1}(w)$ with $w \in D_1$ lies inside $D_0 \Subset U$. Pushing $H$ forward by $\Phi$ gives a conformal metric $H = e^{2u(w)} |dw|^2$ on $D_1$ whose conformal factor satisfies the area identity
+\begin{equation}\label{eq:conformal-factor}
+  2 u \circ \Phi = \log\sqrt{\det H} - \log J_\Phi
+\end{equation}
+almost everywhere on $D_0$, where $\det H$ is the determinant of the matrix of $H$ in the Euclidean $z$-coordinate and $J_\Phi = \det D\Phi > 0$ a.e. is the Jacobian of $\Phi$. Writing
+\[
+  2\bigl(u(\Phi(z)) - \log q(\Phi(z))\bigr)
+  = \bigl(\log\sqrt{\det H(z)} - 2\log q(z)\bigr)
+    + 2\bigl(\log q(z) - \log q(\Phi(z))\bigr)
+    - \log J_\Phi(z),
+\]
+we change variables $w = \Phi(z)$ to evaluate $\|u - \log q\|_{L^2(D_1)}^2$ as an integral over $\Phi^{-1}(D_1) \subset D_0$ with weight $J_\Phi$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+  \item For the logarithmic Jacobian term, on the set $\{|Dv| \le 1/2\}$ we have $J_\Phi = 1 + O(|Dv|)$ bounded away from $0$, so $J_\Phi (\log J_\Phi)^2 \le C |Dv|^2$. On $\{|Dv| > 1/2\}$, because $x(\log x)^2$ is bounded as $x \downarrow 0$ and grows strictly slower than $x^{p/2}$ as $x \to \infty$ (with $J_\Phi \le C(1 + |Dv|^2)$), we have $J_\Phi (\log J_\Phi)^2 \le C_p(|Dv|^2 + |Dv|^p)$. Integrating and applying~\eqref{eq:Dv-Lp} bounds $\int_{\Phi^{-1}(D_1)} J_\Phi (\log J_\Phi)^2 \le C h$.
+  \item Because $H$ is uniformly elliptic and $q$ is smooth and bounded away from zero on $\overline{D_0}$, the function $f_1 := \log\sqrt{\det H} - 2\log q$ is uniformly bounded and satisfies $|f_1| \le C |H - g|_g$, so $\int_{D_0} f_1^2 \le C h$ by~\eqref{eq:H-L2}. Using $J_\Phi \le C(1 + |Dv|^2)$ and $\|f_1\|_\infty \le C$, we obtain $\int_{\Phi^{-1}(D_1)} J_\Phi f_1^2 \le C \int_{D_0} f_1^2 + C \|f_1\|_\infty^2 \int_{D_0} |Dv|^2 \le C h$.
+  \item Similarly, $f_2(z) := \log q(z) - \log q(\Phi(z))$ is uniformly bounded and satisfies $|f_2(z)| \le C |v(z)|$ by smoothness of $\log q$ on $\overline{D_0}$. Hence $\int_{\Phi^{-1}(D_1)} J_\Phi f_2^2 \le C \int_{D_0} |v|^2 + C \|f_2\|_\infty^2 \int_{D_0} |Dv|^2 \le C h$.
+\end{itemize}
+Combining the three estimates proves $\|u - \log q\|_{L^2(D_1)}^2 \le C h$.
+
+Finally, we verify the distributional curvature identity~\eqref{eq:curvature} on $D_1$. Since $-\Delta \log q = q^2$ on $D_1$, it suffices to verify the local identity $-\Delta u = \frac{\pi}{3} \sum_{x_i \in D_0} (6 - d_i)\,\delta_{\Phi(x_i)}$ in $D_1$ (as in Zhang~\cite[Section~6.1]{Zha26}). Away from the mesh vertices, unfolding any pair of adjacent equilateral triangles across their shared edge produces a flat Euclidean chart for $H$. At a mesh vertex $x_i$ of degree $d_i$, the total cone angle of $H$ is $\alpha_i \cdot 2\pi = d_i \pi / 3$ (so $\alpha_i = d_i/6$), and the cone power coordinate $\zeta \mapsto \zeta^{\alpha_i}$ pulls $H$ back to a flat-cone metric proportional to $|\zeta|^{2\alpha_i - 2}|d\zeta|^2$, whose logarithmic conformal factor has singular part $(\alpha_i - 1)\log|\zeta| = (d_i/6 - 1)\log|\zeta|$.
+
+On each unfolded chart (and on each punctured cone chart around a vertex), the transition map to the principal coordinate $w = \Phi(z)$ is orientation-preserving, quasiconformal, and has zero Beltrami coefficient almost everywhere because both charts represent the same conformal structure $H$. By Weyl's lemma for quasiconformal maps, each transition map is holomorphic. On a punctured cone chart, continuity at the vertex makes the singularity removable, and injectivity forces the extended holomorphic derivative to be nonzero at the vertex. Consequently, $u(w)$ is harmonic away from $\{\Phi(x_i)\}$ and has local expansion $(d_i/6 - 1)\log|w - \Phi(x_i)| + \text{harmonic}$ near each $\Phi(x_i) \in D_1$. Since $-\Delta \log|w - w_0| = -2\pi \delta_{w_0}$, this gives $-\Delta u = \frac{\pi}{3} \sum_{x_i \in D_0} (6 - d_i)\,\delta_{\Phi(x_i)}$, establishing~\eqref{eq:curvature}.
+\end{proof}
+
+\section{Detecting both signs}\label{sec:signs}
+
+We now complete the proof of Theorem~\ref{thm:main}. Work inside the coordinate disk $D_1$ of Proposition~\ref{prop:conformal}. Pick a positive-area closed disk $D_* \subset D_1$ of centers with ample margin to $\partial D_1$, and choose a small positive radius $r_1 > 0$ and a margin $\eta_0 \in (0, r_1/2)$ small enough that for every shifted center $w' \in D_* + B(0, \eta_0)$ and every $r \in [r_1 - \eta_0, r_1 + \eta_0]$, the disk $B(w', r + \eta_0)$ lies compactly inside $D_1$ and satisfies
+\begin{equation}\label{eq:area-window}
+  b \le \int_{B(w', r)} q(w)^2\,dw \le \frac{\pi}{3} - b
+\end{equation}
+for a fixed constant $b > 0$ depending only on $D_*, r_1, \eta_0$, and $q$.
+
+Fix a radial nonnegative smooth unit-mass mollifier profile $\rho \in C_c^\infty(\mathbb{R}^2)$ supported in the unit disk $B(0, 1)$ with $\int_{\mathbb{R}^2} \rho = 1$. For a large constant $K \ge 1$ to be chosen shortly (independent of $N$), set the bump width $\delta := K h$, and define the rescaled mollifier $\rho_\delta(w) := \delta^{-2}\rho(w/\delta)$ supported in $B(0, \delta)$. Assume $N$ is large enough that $5\delta < \eta_0$. For each $r \in [r_1, r_1 + 3\delta]$ and each center $w_0 \in D_*$, define the smoothed disk indicator $\psi_{r,\delta} := \mathbf{1}_{B(0, r)} * \rho_\delta$, and define the smoothed charge sum (in units of $\pi/3$, multiplied by $\pi/3$) and smoothed area integral
+\[
+  Q_{r,\delta}(w_0) := \frac{\pi}{3} \sum_{x_i \in D_0} (6 - d_i)\,\psi_{r,\delta}(w_0 - \Phi(x_i)),
+  \qquad
+  A_{r,\delta}(w_0) := \int_{\mathbb{R}^2} \psi_{r,\delta}(w_0 - w)\,q(w)^2\,dw.
+\]
+
+\begin{lemma}[$L^2$ smoothed charge-area estimate]\label{lem:plancherel}
+Uniformly for $r \in [r_1, r_1 + 3\delta]$,
+\begin{equation}\label{eq:plancherel}
+  \int_{D_*} \bigl|Q_{r,\delta}(w_0) - A_{r,\delta}(w_0)\bigr|^2\,dw_0 \le \frac{C h}{\delta} = \frac{C}{K},
+\end{equation}
+where $C$ depends only on $D_0, D_1, D_*, r_1, \rho$ and is independent of $K$ and $N$.
+\end{lemma}
+
+\begin{proof}
+Extend $f := (u - \log q)\,\mathbf{1}_{D_1}$ by zero outside $D_1$. For every $w_0 \in D_*$ and $r \in [r_1, r_1 + 3\delta]$, the translated test function $w \mapsto \psi_{r,\delta}(w_0 - w)$ is smooth and compactly supported inside $D_1$. Testing the curvature identity~\eqref{eq:curvature} against $w \mapsto \psi_{r,\delta}(w_0 - w)$ gives
+\[
+  Q_{r,\delta}(w_0) - A_{r,\delta}(w_0) = \langle -\Delta(u - \log q), \psi_{r,\delta}(w_0 - \cdot) \rangle = \bigl((-\Delta \psi_{r,\delta}) * f\bigr)(w_0),
+\]
+because the zero extension outside $D_1$ creates no boundary contribution for test functions supported strictly inside $D_1$.
+
+In Fourier variables $\xi \in \mathbb{R}^2$, the Fourier transform of the planar disk indicator $\mathbf{1}_{B(0, r)}$ is expressed via the Bessel function $J_1$ as $2\pi r |\xi|^{-1} J_1(r |\xi|)$, which satisfies $|\widehat{\mathbf{1}_{B(0, r)}}(\xi)| \le C (1 + |\xi|)^{-3/2}$ uniformly for $r$ in the compact positive interval $[r_1, r_1 + \eta_0]$. Since $\widehat{\rho_\delta}(\xi) = \widehat{\rho}(\delta \xi)$ decays rapidly as a function of $\delta |\xi|$ (where $\rho$ is a fixed smooth profile), the Fourier multiplier corresponding to $-\Delta \psi_{r,\delta}$ satisfies
+\[
+  \sup_{\xi \in \mathbb{R}^2} |\xi|^2 \,\bigl|\widehat{\mathbf{1}_{B(0, r)}}(\xi)\bigr|\,\bigl|\widehat{\rho}(\delta \xi)\bigr|
+  \le C \sup_{\xi \in \mathbb{R}^2} \frac{|\xi|^2}{(1 + |\xi|)^{3/2}}\,(1 + \delta |\xi|)^{-2}
+  \le C \delta^{-1/2}.
+\]
+By Plancherel's theorem and Proposition~\ref{prop:conformal}(1),
+\[
+  \int_{D_*} \bigl|Q_{r,\delta}(w_0) - A_{r,\delta}(w_0)\bigr|^2\,dw_0
+  \le \int_{\mathbb{R}^2} \bigl|(-\Delta \psi_{r,\delta}) * f\bigr|^2
+  \le C \delta^{-1} \|f\|_{L^2(\mathbb{R}^2)}^2
+  = C \delta^{-1} \|u - \log q\|_{L^2(D_1)}^2
+  \le \frac{C h}{\delta}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The global upper bounds in~\eqref{eq:main} were already proved in Proposition~\ref{prop:metric}(2). It remains to prove the lower bounds for each sign inside $U$.
+
+For $w_0 \in D_*$ and $r \in [r_1, r_1 + 3\delta]$, since $\rho_\delta$ is a unit-mass mollifier supported in $B(0, \delta)$ with $\delta < \eta_0$, every shift $w' = w_0 - y$ ($y \in B(0, \delta)$) lies in $D_* + B(0, \eta_0)$, so averaging~\eqref{eq:area-window} against $\rho_\delta(y)\,dy$ ensures that $A_{r,\delta}(w_0) \in [b, \pi/3 - b]$ for all $w_0 \in D_*$ and both radii $r = r_1$ and $r = r_1 + 3\delta$.
+
+Now fix $K \ge 1$ large enough that applying Chebyshev's inequality to Lemma~\ref{lem:plancherel} at the two radii $r = r_1$ and $r = r_1 + 3\delta$ shows that the set of centers $w_0 \in D_*$ for which either $|Q_{r_1,\delta}(w_0) - A_{r_1,\delta}(w_0)| \ge b/2$ or $|Q_{r_1 + 3\delta,\delta}(w_0) - A_{r_1 + 3\delta,\delta}(w_0)| \ge b/2$ has area at most $\frac{1}{2}\operatorname{area}(D_*)$. Let $G_* \subset D_*$ be the complementary set of good centers, so $\operatorname{area}(G_*) \ge \frac{1}{2}\operatorname{area}(D_*) > 0$.
+
+For every $w_0 \in G_*$, normalize the two smoothed charge sums by $\pi/3$:
+\[
+  F_1(w_0) := \frac{3}{\pi}\,Q_{r_1,\delta}(w_0)
+  \qquad\text{and}\qquad
+  F_2(w_0) := \frac{3}{\pi}\,Q_{r_1 + 3\delta,\delta}(w_0).
+\]
+By choice of $G_*$ and the bounds $A_{r,\delta}(w_0) \in [b, \pi/3 - b]$, both $F_1(w_0)$ and $F_2(w_0)$ lie strictly inside $(0, 1)$ (in fact in $[\frac{3b}{2\pi}, 1 - \frac{3b}{2\pi}]$).
+
+For a fixed $w_0 \in G_*$, let $M(w_0) \in \mathbb{Z}$ denote the exact integer total charge (in units of $\pi/3$) inside the intermediate disk $B(w_0, r_1 + \delta)$:
+\[
+  M(w_0) := \sum_{\substack{x_i \in D_0 \\ |\Phi(x_i) - w_0| \le r_1 + \delta}} (6 - d_i) \in \mathbb{Z}.
+\]
+Because $\psi_{r_1,\delta}$ equals $1$ on $B(0, r_1 - \delta)$, takes values in $[0, 1]$, and vanishes outside $B(0, r_1 + \delta)$, while $\psi_{r_1 + 3\delta,\delta}$ equals $1$ on $B(0, r_1 + 2\delta)$ (which contains $B(0, r_1 + \delta)$), takes values in $[0, 1]$, and vanishes outside $B(0, r_1 + 4\delta)$, we have:
+\begin{align*}
+  M(w_0) - F_1(w_0) &= \sum_{r_1 - \delta < |\Phi(x_i) - w_0| \le r_1 + \delta} (6 - d_i)\,\bigl(1 - \psi_{r_1,\delta}(w_0 - \Phi(x_i))\bigr), \\
+  F_2(w_0) - M(w_0) &= \sum_{r_1 + \delta < |\Phi(x_i) - w_0| < r_1 + 4\delta} (6 - d_i)\,\psi_{r_1 + 3\delta,\delta}(w_0 - \Phi(x_i)).
+\end{align*}
+Both sums involve only vertices $\Phi(x_i)$ in the annulus
+\[
+  \mathcal{A}(w_0) := \bigl\{w \in \mathbb{C} : r_1 - \delta < |w - w_0| < r_1 + 4\delta\bigr\} \subset D_1,
+\]
+with nonnegative weights in $[0, 1]$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+  \item If $\mathcal{A}(w_0)$ contains no vertex of negative charge ($d_i > 6$), then every summand in both differences is nonnegative, so $0 < F_1(w_0) \le M(w_0) \le F_2(w_0) < 1$, which is impossible since $M(w_0)$ is an integer.
+  \item If $\mathcal{A}(w_0)$ contains no vertex of positive charge ($d_i < 6$), then every summand in both differences is nonpositive, so $1 > F_1(w_0) \ge M(w_0) \ge F_2(w_0) > 0$, again impossible for an integer $M(w_0)$.
+\end{itemize}
+Therefore, for every good center $w_0 \in G_*$, the annulus $\mathcal{A}(w_0)$ contains at least one vertex $\Phi(x_i)$ with $d_i < 6$ and at least one vertex $\Phi(x_j)$ with $d_j > 6$.
+
+Because $\mathcal{A}(w_0) \subset D_1 \subset \Phi(D_0)$ and $D_0 \Subset U$, every vertex $x_i$ with $\Phi(x_i) \in \mathcal{A}(w_0)$ lies in $D_0 \subset U$. On the other hand, any individual vertex $x_i$ can satisfy $\Phi(x_i) \in \mathcal{A}(w_0)$ only for centers $w_0$ lying in the annulus of radii $r_1 - \delta$ and $r_1 + 4\delta$ around $\Phi(x_i)$, whose area is at most $C r_1 \delta \le C \delta$. Summing over vertices of each sign separately therefore gives
+\[
+  \#\{i : x_i \in U,\ d_i < 6\} \cdot C\delta \ge \operatorname{area}(G_*) \ge \frac{1}{2}\operatorname{area}(D_*),
+\]
+and identically for $\#\{i : x_i \in U,\ d_i > 6\}$. Since $\delta = K h = K N^{-1/2}$ with $K$ fixed independently of $N$, both counts are at least $c(U)\sqrt{N}$ for all sufficiently large $N \ge N_0(U)$. This completes the proof.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}\raggedright
+
+\bibitem{Goe26}
+D.~Goel,
+\emph{Gruber's Hexagonal Conjecture Holds on Spheres and Fails on Disks},
+December 2026; Hexagon preprint \href{https://hexagonmath.org/2612.02883}{2612.02883} \textperiodcentered{} Zenodo \href{https://doi.org/10.5281/zenodo.25290764}{doi:10.5281/zenodo.25290764}
+
+\bibitem{Oxf26}
+N.~Oxford,
+\emph{Defect rates for Coulomb minimizers on the unit sphere},
+December 2026; pinned commit \texttt{a1373260} at \href{https://github.com/nicholasoxford/thomson-defect-rates/tree/a1373260b4dbaac912805a72a7b5062bc013f2d4}{\texttt{github.com/nicholasoxford/thomson-defect-rates}}
+
+\bibitem{Tho04}
+J.~J.~Thomson,
+\emph{On the structure of the atom: an investigation of the stability and periods of oscillation of a number of corpuscles arranged at equal intervals around the circumference of a circle; with application of the results to the theory of atomic structure},
+Philos.\ Mag.\ (6) \textbf{7} (1904), no.~39, 237--265.
+
+\bibitem{Zha26}
+Q.~Zhang,
+\emph{A power-law improvement of the Tammes bound and coordination defects on curved surfaces},
+December 2026; Hexagon preprint \href{https://hexagonmath.org/2612.00494v1}{2612.00494v1}
+
+\end{thebibliography}
+
+\end{document}
